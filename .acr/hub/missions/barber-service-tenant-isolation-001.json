@@ -1,0 +1,55 @@
+{
+  "schema": "ACR_HUB_MISSION_V1",
+  "mission_id": "barber-service-tenant-isolation-001",
+  "project_id": "ggiastudio_agenda_barber_pro",
+  "mode": "cognitive",
+  "objective": "Fix tenant isolation in appointment updates. The PUT /api/appointments/:id handler currently looks up a requested service by ID without constraining shop_id. Scope that lookup to the appointment's current shop and reject a missing or foreign-shop service with the existing non-disclosing not-found response before any appointment update. Preserve same-shop valid updates and existing collision/hour behavior. Add focused regression tests using the project's existing dependencies and test tools. Do not modify production data, credentials, deployment settings, migrations, or active runtime state. Your agent work ends after implementation and tests; ACR separately runs fixed lint/build/diff checks and, if they pass, handles the separately authorized commit, push, and draft PR. Do not commit or push yourself.",
+  "acceptance_criteria": [
+    "A requested service for appointment updates is selected only within the current SHOP_ID; another shop's service cannot be associated with the appointment.",
+    "A missing or foreign-shop service returns the same not-found response and does not write or mutate the appointment.",
+    "Focused regression tests cover foreign-shop rejection without writes and a valid same-shop service update.",
+    "Run the focused regression tests, npm run lint, and npm run build in the isolated mission worktree; report exact commands and results.",
+    "Changed files stay within the manifest write scope; leave all Git delivery actions to ACR."
+  ],
+  "operations": ["inspect", "implement", "test", "commit", "push", "draft_pr"],
+  "authorization": {
+    "status": "GRANTED",
+    "scope": {
+      "write": [
+        "server/routes/appointments.ts",
+        "server/routes/appointment-service-scope.ts",
+        "server/routes/appointment-service-scope.test.ts"
+      ],
+      "forbidden": [
+        ".env",
+        "data",
+        "node_modules",
+        "dist",
+        ".github",
+        "migrations",
+        "deployment",
+        "master",
+        "secrets"
+      ]
+    }
+  },
+  "execution": {
+    "executor": "agy",
+    "model": "gemini-4-neon-medium",
+    "tier": "routine",
+    "budget": null,
+    "timeout_seconds": null,
+    "duration_seconds": null,
+    "budget_mode": "provider_subscription",
+    "max_attempts": 1,
+    "base_ref": "48d95b19167ac63e5ec7a5e78069094bc584efc7",
+    "reason": "Fresh Barber Pro tenant-isolation fix using its existing authorized Antigravity subscription profile; no paid service or G1 credits are enabled.",
+    "interface": "exec",
+    "reasoning_effort": "medium",
+    "verification_mode": "EXPLICIT_MODEL_PIN",
+    "permission_mode": "EXACT_PATH",
+    "authorization_profile_id": "portfolio-01-agy-a9da58d70536",
+    "session_mode": "new",
+    "persistence": "ephemeral"
+  }
+}
